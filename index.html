@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Student Details Form</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; max-width: 720px; margin: auto; }
+    label { display:block; margin-top:12px; }
+    input, textarea, select { width:100%; padding:8px; box-sizing:border-box; margin-top:6px; }
+    button { margin-top:16px; padding:10px 16px; }
+    .message { margin-top:12px; }
+  </style>
+</head>
+<body>
+  <h2>Student Details</h2>
+
+  <form id="studentForm">
+    <label>First Name
+      <input type="text" id="firstname" name="firstname" required />
+    </label>
+
+    <label>Last Name
+      <input type="text" id="lastname" name="lastname" required />
+    </label>
+
+    <label>Address
+      <textarea id="address" name="address" rows="3"></textarea>
+    </label>
+
+    <label>Degree
+      <input type="text" id="degree" name="degree" />
+    </label>
+
+    <label>Passout Year
+      <input type="number" id="passout" name="passout" min="1900" max="2100" />
+    </label>
+
+    <label>Contact Number
+      <input type="tel" id="contact_number" name="contact_number" />
+    </label>
+
+    <label>Email
+      <input type="email" id="email" name="email" required />
+    </label>
+
+    <label>City
+      <input type="text" id="city" name="city" />
+    </label>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div class="message" id="message"></div>
+
+<script>
+document.getElementById('studentForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const data = {
+    firstname: document.getElementById('firstname').value.trim(),
+    lastname: document.getElementById('lastname').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    degree: document.getElementById('degree').value.trim(),
+    passout: document.getElementById('passout').value ? document.getElementById('passout').value : null,
+    contact_number: document.getElementById('contact_number').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    city: document.getElementById('city').value.trim()
+  };
+
+  const messageEl = document.getElementById('message');
+  messageEl.textContent = 'Submitting...';
+
+  try {
+    // change port if your server runs on a different port
+    const resp = await fetch('http://localhost:3000/submit-student', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await resp.json();
+
+    if (resp.ok && result.success) {
+      messageEl.style.color = 'green';
+      messageEl.textContent = 'Submitted successfully! ID: ' + result.insertedId;
+
+      // Reset the form fields
+      document.getElementById('studentForm').reset();
+    } else {
+      messageEl.style.color = 'red';
+      messageEl.textContent = 'Error: ' + (result.message || 'Unknown error');
+    }
+  } catch (err) {
+    console.error(err);
+    messageEl.style.color = 'red';
+    messageEl.textContent = 'Network error: ' + err.message;
+  }
+});
+</script>
+</body>
+</html>
